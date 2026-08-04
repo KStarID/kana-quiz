@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kana Quiz — Belajar Bahasa Jepang</title>
+  <style>
+    /* ---------- Reset & base ---------- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans",
+                   "Noto Sans JP", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f5f5f5;
+      --text: #1a1a1a;
+      --text-muted: #6b6b6b;
+      --border: #e0e0e0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #16a34a;
+      --error: #dc2626;
+      --kana-size: 14rem;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    body.dark {
+      --bg: #0f1115;
+      --bg-soft: #1a1d23;
+      --text: #f0f0f0;
+      --text-muted: #9ca3af;
+      --border: #2a2e36;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    /* ---------- Header ---------- */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .brand {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand small { font-weight: 400; color: var(--text-muted); margin-left: 0.5rem; font-size: 0.85rem; }
+
+    /* ---------- Tabs ---------- */
+    .tabs {
+      display: flex;
+      gap: 0.25rem;
+      background: var(--bg-soft);
+      padding: 0.25rem;
+      border-radius: 0.5rem;
+    }
+    .tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      border-radius: 0.375rem;
+      transition: all 0.15s;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active {
+      background: var(--bg);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    /* ---------- Theme toggle ---------- */
+    .theme-toggle {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+      transition: all 0.15s;
+    }
+    .theme-toggle:hover { background: var(--border); }
+
+    /* ---------- Category filter (vocab mode only) ---------- */
+    .cat-bar {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: -0.5rem;
+    }
+    .cat-pill {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cat-pill:hover { color: var(--text); }
+    .cat-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    /* ---------- Quiz area ---------- */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      gap: 1.5rem;
+    }
+    .quiz-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 2rem 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .quiz-title {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+    }
+    .quiz-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .progress-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* ---------- Kana display (Hiragana/Katakana mode) ---------- */
+    .kana-display {
+      font-size: var(--kana-size);
+      line-height: 1;
+      font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+      font-weight: 400;
+      min-height: calc(var(--kana-size) * 1.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .kana-display.flip { animation: flipIn 0.3s ease; }
+    @keyframes flipIn {
+      from { transform: rotateX(90deg); opacity: 0; }
+      to { transform: rotateX(0deg); opacity: 1; }
+    }
+
+    /* ---------- Vocab display ---------- */
+    .vocab-word {
+      font-size: 3rem;
+      line-height: 1.2;
+      font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+      font-weight: 500;
+      text-align: center;
+      min-height: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .vocab-cat {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: var(--bg);
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.25rem;
+      border: 1px solid var(--border);
+    }
+
+    /* ---------- Multiple-choice options ---------- */
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      width: 100%;
+    }
+    .option {
+      background: var(--bg);
+      color: var(--text);
+      border: 2px solid var(--border);
+      padding: 0.85rem 0.75rem;
+      font-size: 0.95rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+      font-family: inherit;
+      line-height: 1.3;
+    }
+    .option:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .option:disabled { cursor: not-allowed; }
+    .option.correct {
+      border-color: var(--success);
+      background: color-mix(in srgb, var(--success) 12%, transparent);
+      color: var(--success);
+      font-weight: 600;
+    }
+    .option.wrong {
+      border-color: var(--error);
+      background: color-mix(in srgb, var(--error) 12%, transparent);
+      color: var(--error);
+      font-weight: 600;
+    }
+    .option .opt-letter {
+      display: inline-block;
+      width: 1.25rem;
+      height: 1.25rem;
+      line-height: 1.25rem;
+      text-align: center;
+      background: var(--bg-soft);
+      border-radius: 0.25rem;
+      margin-right: 0.5rem;
+      font-weight: 700;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .option.correct .opt-letter,
+    .option.wrong .opt-letter { color: inherit; }
+
+    /* ---------- Romaji input (Kana modes) ---------- */
+    .input-wrap { width: 100%; position: relative; }
+    .romaji-input {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      font-size: 1.1rem;
+      text-align: center;
+      background: var(--bg);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 0.5rem;
+      outline: none;
+      transition: border-color 0.15s;
+      font-family: inherit;
+    }
+    .romaji-input:focus { border-color: var(--accent); }
+    .romaji-input.correct { border-color: var(--success); background: color-mix(in srgb, var(--success) 10%, transparent); }
+    .romaji-input.wrong { border-color: var(--error); background: color-mix(in srgb, var(--error) 10%, transparent); }
+
+    /* ---------- Feedback ---------- */
+    .feedback {
+      font-size: 0.95rem;
+      min-height: 1.5rem;
+      text-align: center;
+      transition: color 0.15s;
+    }
+    .feedback.show-correct { color: var(--success); }
+    .feedback.show-wrong { color: var(--error); }
+    .feedback .answer { font-weight: 700; }
+
+    /* ---------- Hint area ---------- */
+    .hint-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .hint-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8rem;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .hint-btn:hover { color: var(--text); border-color: var(--text-muted); }
+    .hint-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ---------- Stats bar ---------- */
+    .stats {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .stats strong {
+      color: var(--text);
+      font-size: 1.1rem;
+      display: block;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-item { text-align: center; }
+
+    /* ---------- Footer ---------- */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    footer kbd {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 0.25rem;
+      padding: 0.1rem 0.4rem;
+      font-family: monospace;
+      font-size: 0.75rem;
+    }
+
+    @media (max-width: 480px) {
+      :root { --kana-size: 10rem; }
+      .header-inner { flex-direction: column; align-items: stretch; }
+      .tabs { justify-content: center; }
+      .options { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">Kana Quiz <small>Belajar Bahasa Jepang</small></div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="hiragana" role="tab">HIRAGANA</button>
+        <button class="tab" data-tab="katakana" role="tab">KATAKANA</button>
+        <button class="tab" data-tab="vocab" role="tab">KOSAKATA</button>
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="quiz-card">
+      <div class="quiz-title" id="quizTitle">Quiz</div>
+      <div class="progress-label" id="progressLabel">1 / 104</div>
+      <div class="quiz-subtitle" id="quizSubtitle">Ketik romaji dari karakter di bawah ini</div>
+
+      <!-- Kana display (for Hiragana/Katakana modes) -->
+      <div class="kana-display" id="kanaDisplay" aria-live="polite">—</div>
+
+      <!-- Vocab display (for Kosakata mode) -->
+      <div class="vocab-word" id="vocabWord" style="display:none">—</div>
+      <div class="vocab-cat" id="vocabCat" style="display:none">—</div>
+
+      <div class="input-wrap" id="inputWrap">
+        <input
+          type="text"
+          id="romajiInput"
+          class="romaji-input"
+          autocomplete="off"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          placeholder="ketik romaji lalu Enter"
+          aria-label="Jawaban romaji"
+        />
+      </div>
+
+      <div class="options" id="options" style="display:none"></div>
+
+      <div class="feedback" id="feedback" aria-live="polite">&nbsp;</div>
+
+      <div class="hint-row">
+        <button class="hint-btn" id="skipBtn">Skip (→)</button>
+        <button class="hint-btn" id="shuffleBtn">Acak urutan</button>
+      </div>
+    </div>
+
+    <div class="cat-bar" id="catBar" style="display:none"></div>
+
+    <div class="stats">
+      <div class="stat-item"><strong id="streakEl">0</strong>Streak</div>
+      <div class="stat-item"><strong id="correctEl">0</strong>Benar</div>
+      <div class="stat-item"><strong id="wrongEl">0</strong>Salah</div>
+      <div class="stat-item"><strong id="totalEl">0</strong>Total</div>
+    </div>
+  </main>
+
+  <footer id="footer">
+    Tekan <kbd>Enter</kbd> untuk jawab • <kbd>→</kbd> atau skip untuk lewat • Stay focused, 頑張ろう！
+  </footer>
+
+  <script src="vocab.js"></script>
+  <script>
+    /* ============================================================
+       1. DATA — Hiragana & Katakana (lengkap: dasar + dakuten +
+       handakuten + combo yōon). Romaji menggunakan Hepburn standar.
+       ============================================================ */
+    const KANA = {
+      hiragana: [
+        ["あ","a"],["い","i"],["う","u"],["え","e"],["お","o"],
+        ["か","ka"],["き","ki"],["く","ku"],["け","ke"],["こ","ko"],
+        ["さ","sa"],["し","shi"],["す","su"],["せ","se"],["そ","so"],
+        ["た","ta"],["ち","chi"],["つ","tsu"],["て","te"],["と","to"],
+        ["な","na"],["に","ni"],["ぬ","nu"],["ね","ne"],["の","no"],
+        ["は","ha"],["ひ","hi"],["ふ","fu"],["へ","he"],["ほ","ho"],
+        ["ま","ma"],["み","mi"],["む","mu"],["め","me"],["も","mo"],
+        ["や","ya"],["ゆ","yu"],["よ","yo"],
+        ["ら","ra"],["り","ri"],["る","ru"],["れ","re"],["ろ","ro"],
+        ["わ","wa"],["を","wo"],["ん","n"],
+        ["が","ga"],["ぎ","gi"],["ぐ","gu"],["げ","ge"],["ご","go"],
+        ["ざ","za"],["じ","ji"],["ず","zu"],["ぜ","ze"],["ぞ","zo"],
+        ["だ","da"],["ぢ","ji"],["づ","zu"],["で","de"],["ど","do"],
+        ["ば","ba"],["び","bi"],["ぶ","bu"],["べ","be"],["ぼ","bo"],
+        ["ぱ","pa"],["ぴ","pi"],["ぷ","pu"],["ぺ","pe"],["ぽ","po"],
+        ["きゃ","kya"],["きゅ","kyu"],["きょ","kyo"],
+        ["しゃ","sha"],["しゅ","shu"],["しょ","sho"],
+        ["ちゃ","cha"],["ちゅ","chu"],["ちょ","cho"],
+        ["にゃ","nya"],["にゅ","nyu"],["にょ","nyo"],
+        ["ひゃ","hya"],["ひゅ","hyu"],["ひょ","hyo"],
+        ["みゃ","mya"],["みゅ","myu"],["みょ","myo"],
+        ["りゃ","rya"],["りゅ","ryu"],["りょ","ryo"],
+        ["ぎゃ","gya"],["ぎゅ","gyu"],["ぎょ","gyo"],
+        ["じゃ","ja"],["じゅ","ju"],["じょ","jo"],
+        ["びゃ","bya"],["びゅ","byu"],["びょ","byo"],
+        ["ぴゃ","pya"],["ぴゅ","pyu"],["ぴょ","pyo"],
+      ],
+      katakana: [
+        ["ア","a"],["イ","i"],["ウ","u"],["エ","e"],["オ","o"],
+        ["カ","ka"],["キ","ki"],["ク","ku"],["ケ","ke"],["コ","ko"],
+        ["サ","sa"],["シ","shi"],["ス","su"],["セ","se"],["ソ","so"],
+        ["タ","ta"],["チ","chi"],["ツ","tsu"],["テ","te"],["ト","to"],
+        ["ナ","na"],["ニ","ni"],["ヌ","nu"],["ネ","ne"],["ノ","no"],
+        ["ハ","ha"],["ヒ","hi"],["フ","fu"],["ヘ","he"],["ホ","ho"],
+        ["マ","ma"],["ミ","mi"],["ム","mu"],["メ","me"],["モ","mo"],
+        ["ヤ","ya"],["ユ","yu"],["ヨ","yo"],
+        ["ラ","ra"],["リ","ri"],["ル","ru"],["レ","re"],["ロ","ro"],
+        ["ワ","wa"],["ヲ","wo"],["ン","n"],
+        ["ガ","ga"],["ギ","gi"],["グ","gu"],["ゲ","ge"],["ゴ","go"],
+        ["ザ","za"],["ジ","ji"],["ズ","zu"],["ゼ","ze"],["ゾ","zo"],
+        ["ダ","da"],["ヂ","ji"],["ヅ","zu"],["デ","de"],["ド","do"],
+        ["バ","ba"],["ビ","bi"],["ブ","bu"],["ベ","be"],["ボ","bo"],
+        ["パ","pa"],["ピ","pi"],["プ","pu"],["ペ","pe"],["ポ","po"],
+        ["キャ","kya"],["キュ","kyu"],["キョ","kyo"],
+        ["シャ","sha"],["シュ","shu"],["ショ","sho"],
+        ["チャ","cha"],["チュ","chu"],["チョ","cho"],
+        ["ニャ","nya"],["ニュ","nyu"],["ニョ","nyo"],
+        ["ヒャ","hya"],["ヒュ","hyu"],["ヒョ","hyo"],
+        ["ミャ","mya"],["ミュ","myu"],["ミョ","myo"],
+        ["リャ","rya"],["リュ","ryu"],["リョ","ryo"],
+        ["ギャ","gya"],["ギュ","gyu"],["ギョ","gyo"],
+        ["ジャ","ja"],["ジュ","ju"],["ジョ","jo"],
+        ["ビャ","bya"],["ビュ","byu"],["ビョ","byo"],
+        ["ピャ","pya"],["ピュ","pyu"],["ピョ","pyo"],
+      ],
+    };
+
+    /* ============================================================
+       2. STATE
+       ============================================================ */
+    const state = {
+      mode: "hiragana",      // "hiragana" | "katakana" | "vocab"
+      category: "all",       // only for vocab mode
+      deck: [],
+      cursor: 0,
+      current: null,         // for kana: [char, romaji]; for vocab: {jp,id,category}
+      answered: false,       // vocab: prevent double-click
+      stats: { streak: 0, best: 0, correct: 0, wrong: 0, total: 0 },
+    };
+
+    /* ============================================================
+       3. DOM refs
+       ============================================================ */
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      kana: $("kanaDisplay"),
+      vocabWord: $("vocabWord"),
+      vocabCat: $("vocabCat"),
+      inputWrap: $("inputWrap"),
+      input: $("romajiInput"),
+      options: $("options"),
+      feedback: $("feedback"),
+      streak: $("streakEl"),
+      correct: $("correctEl"),
+      wrong: $("wrongEl"),
+      total: $("totalEl"),
+      quizTitle: $("quizTitle"),
+      quizSubtitle: $("quizSubtitle"),
+      progressLabel: $("progressLabel"),
+      tabs: document.querySelectorAll(".tab"),
+      themeToggle: $("themeToggle"),
+      skip: $("skipBtn"),
+      shuffle: $("shuffleBtn"),
+      catBar: $("catBar"),
+      footer: $("footer"),
+    };
+
+    /* ============================================================
+       4. Mode setup — show/hide UI for current mode
+       ============================================================ */
+    function setMode(mode) {
+      state.mode = mode;
+      const isKana = mode === "hiragana" || mode === "katakana";
+      const isVocab = mode === "vocab";
+
+      els.kana.style.display = isKana ? "flex" : "none";
+      els.vocabWord.style.display = isVocab ? "flex" : "none";
+      els.vocabCat.style.display = isVocab ? "inline-block" : "none";
+      els.inputWrap.style.display = isKana ? "block" : "none";
+      els.options.style.display = isVocab ? "grid" : "none";
+      els.catBar.style.display = isVocab ? "flex" : "none";
+      els.footer.style.display = isKana ? "block" : "none";
+
+      if (isKana) {
+        els.quizTitle.textContent = mode === "hiragana" ? "Hiragana" : "Katakana";
+        els.quizSubtitle.textContent = "Ketik romaji dari karakter di bawah ini";
+      } else {
+        els.quizTitle.textContent = "Kosakata";
+        els.quizSubtitle.textContent = "Pilih terjemahan bahasa Indonesia yang benar";
+        // (Re)build the category bar so its buttons are always clickable
+        // even after the bar was hidden and re-shown.
+        renderCatBar();
+      }
+    }
+
+    /* ============================================================
+       5. Deck management
+       ============================================================ */
+    function shuffleDeck() {
+      const pool = state.mode === "vocab"
+        ? (state.category === "all"
+            ? VOCAB_FLAT
+            : VOCAB_FLAT.filter((w) => w.category === state.category))
+        : KANA[state.mode];
+      state.deck = [...pool];
+      for (let i = state.deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.deck[i], state.deck[j]] = [state.deck[j], state.deck[i]];
+      }
+      state.cursor = 0;
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const total = state.deck.length;
+      els.progressLabel.textContent = total > 0
+        ? `Soal ${Math.min(state.cursor, total)} / ${total}`
+        : "—";
+    }
+
+    /* ============================================================
+       6. KANA MODE — type romaji
+       ============================================================ */
+    function nextKanaCard() {
+      if (state.cursor >= state.deck.length) shuffleDeck();
+      state.current = state.deck[state.cursor++];
+      els.kana.textContent = state.current[0];
+      els.kana.classList.remove("flip");
+      void els.kana.offsetWidth;
+      els.kana.classList.add("flip");
+      els.input.value = "";
+      els.input.className = "romaji-input";
+      els.feedback.textContent = "\u00A0";
+      els.feedback.className = "feedback";
+      els.input.focus();
+      updateProgress();
+    }
+
+    function normalize(s) { return s.trim().toLowerCase().replace(/\s+/g, ""); }
+
+    function checkKanaAnswer() {
+      if (!state.current) return;
+      const user = normalize(els.input.value);
+      if (!user) return;
+      const expected = state.current[1].toLowerCase();
+      const isCorrect = user === expected;
+
+      state.stats.total++;
+      if (isCorrect) {
+        state.stats.correct++;
+        state.stats.streak++;
+        if (state.stats.streak > state.stats.best) state.stats.best = state.stats.streak;
+        els.input.classList.add("correct");
+        els.feedback.textContent = "✓ Benar!";
+        els.feedback.className = "feedback show-correct";
+      } else {
+        state.stats.wrong++;
+        state.stats.streak = 0;
+        els.input.classList.add("wrong");
+        els.feedback.innerHTML = `✗ Jawaban: <span class="answer">${expected}</span>`;
+        els.feedback.className = "feedback show-wrong";
+      }
+      updateStats();
+      setTimeout(nextKanaCard, isCorrect ? 600 : 1100);
+    }
+
+    /* ============================================================
+       7. VOCAB MODE — multiple choice
+       ============================================================ */
+    function pickOptions(correct, allPool) {
+      // Distractor: same category first, then random fallback
+      const sameCat = allPool.filter(
+        (w) => w.category === correct.category && w.jp !== correct.jp
+      );
+      const other = allPool.filter((w) => w.jp !== correct.jp && w.category !== correct.category);
+      shuffleArray(sameCat);
+      shuffleArray(other);
+
+      const distractors = [];
+      for (const w of sameCat) {
+        if (distractors.length >= 3) break;
+        if (!distractors.find((d) => d.id === w.id)) distractors.push(w);
+      }
+      for (const w of other) {
+        if (distractors.length >= 3) break;
+        if (!distractors.find((d) => d.id === w.id)) distractors.push(w);
+      }
+      const options = [correct, ...distractors.slice(0, 3)];
+      shuffleArray(options);
+      return options;
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    function nextVocabCard() {
+      if (state.cursor >= state.deck.length) shuffleDeck();
+      state.current = state.deck[state.cursor++];
+      state.answered = false;
+      els.vocabWord.textContent = state.current.jp;
+      els.vocabCat.textContent = state.current.category;
+      const opts = pickOptions(state.current, VOCAB_FLAT);
+      renderOptions(opts);
+      els.feedback.textContent = "\u00A0";
+      els.feedback.className = "feedback";
+      updateProgress();
+    }
+
+    function renderOptions(opts) {
+      const letters = ["A", "B", "C", "D"];
+      els.options.innerHTML = opts
+        .map(
+          (o, i) =>
+            `<button class="option" data-idx="${i}" data-id="${escapeHtml(o.id)}">
+               <span class="opt-letter">${letters[i]}</span>${escapeHtml(o.id)}
+             </button>`
+        )
+        .join("");
+      els.options.querySelectorAll(".option").forEach((btn) => {
+        btn.addEventListener("click", () => onVocabAnswer(btn));
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      }[c]));
+    }
+
+    function onVocabAnswer(btn) {
+      if (state.answered) return;
+      state.answered = true;
+      const pickedId = btn.dataset.id;
+      const correctId = state.current.id;
+      const isCorrect = pickedId === correctId;
+
+      // disable all
+      els.options.querySelectorAll(".option").forEach((b) => (b.disabled = true));
+      if (isCorrect) btn.classList.add("correct");
+      else {
+        btn.classList.add("wrong");
+        // highlight the correct one
+        els.options.querySelectorAll(".option").forEach((b) => {
+          if (b.dataset.id === correctId) b.classList.add("correct");
+        });
+      }
+
+      state.stats.total++;
+      if (isCorrect) {
+        state.stats.correct++;
+        state.stats.streak++;
+        if (state.stats.streak > state.stats.best) state.stats.best = state.stats.streak;
+        els.feedback.textContent = "✓ Benar!";
+        els.feedback.className = "feedback show-correct";
+      } else {
+        state.stats.wrong++;
+        state.stats.streak = 0;
+        els.feedback.innerHTML = `✗ Jawaban: <span class="answer">${escapeHtml(correctId)}</span>`;
+        els.feedback.className = "feedback show-wrong";
+      }
+      updateStats();
+      setTimeout(nextVocabCard, isCorrect ? 700 : 1300);
+    }
+
+    function skipVocab() {
+      if (!state.current) return;
+      state.answered = true;
+      state.stats.wrong++;
+      state.stats.streak = 0;
+      els.options.querySelectorAll(".option").forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.id === state.current.id) b.classList.add("correct");
+      });
+      els.feedback.innerHTML = `Jawaban: <span class="answer">${escapeHtml(state.current.id)}</span>`;
+      els.feedback.className = "feedback show-wrong";
+      updateStats();
+      setTimeout(nextVocabCard, 900);
+    }
+
+    /* ============================================================
+       8. Stats
+       ============================================================ */
+    function updateStats() {
+      els.streak.textContent = state.stats.streak;
+      els.correct.textContent = state.stats.correct;
+      els.wrong.textContent = state.stats.wrong;
+      els.total.textContent = state.stats.total;
+    }
+
+    /* ============================================================
+       9. Event handlers
+       ============================================================ */
+    els.input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (state.mode === "hiragana" || state.mode === "katakana") checkKanaAnswer();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      // Skip via arrow
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (state.mode === "vocab") skipVocab();
+        else if (state.mode === "hiragana" || state.mode === "katakana") nextKanaCard();
+      }
+      // A/B/C/D shortcuts in vocab mode
+      if (state.mode === "vocab" && !state.answered) {
+        const map = { a: 0, b: 1, c: 2, d: 3 };
+        const idx = map[e.key.toLowerCase()];
+        if (idx !== undefined) {
+          const btn = els.options.querySelectorAll(".option")[idx];
+          if (btn) btn.click();
+        }
+      }
+    });
+
+    els.skip.addEventListener("click", () => {
+      if (state.mode === "vocab") skipVocab();
+      else {
+        state.stats.wrong++;
+        state.stats.streak = 0;
+        updateStats();
+        els.feedback.innerHTML = `Jawaban: <span class="answer">${escapeHtml(state.current[1])}</span>`;
+        els.feedback.className = "feedback show-wrong";
+        els.input.classList.add("wrong");
+        setTimeout(nextKanaCard, 800);
+      }
+    });
+
+    els.shuffle.addEventListener("click", () => {
+      shuffleDeck();
+      if (state.mode === "vocab") nextVocabCard();
+      else nextKanaCard();
+    });
+
+    els.tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        els.tabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        setMode(tab.dataset.tab);
+        // reset stats on mode change
+        state.stats = { streak: 0, best: 0, correct: 0, wrong: 0, total: 0 };
+        updateStats();
+        shuffleDeck();
+        if (state.mode === "vocab") nextVocabCard();
+        else nextKanaCard();
+      });
+    });
+
+    /* ============================================================
+       10. Category bar (vocab mode)
+       ============================================================ */
+    function renderCatBar() {
+      const cats = [
+        { id: "all", label: "Semua" },
+        ...VOCAB_CATEGORIES.map((c) => ({ id: c, label: c })),
+      ];
+      els.catBar.innerHTML = cats
+        .map(
+          (c) =>
+            `<button class="cat-pill ${c.id === state.category ? "active" : ""}" data-cat="${c.id}">${c.label}</button>`
+        )
+        .join("");
+      els.catBar.querySelectorAll(".cat-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          els.catBar.querySelectorAll(".cat-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          state.category = pill.dataset.cat;
+          updateStats();
+          shuffleDeck();
+          nextVocabCard();
+        });
+      });
+    }
+
+    /* ============================================================
+       11. Theme toggle (light/dark, persisted in localStorage)
+       ============================================================ */
+    const THEME_KEY = "kanaquiz.theme";
+    function applyTheme(theme) {
+      document.body.classList.toggle("dark", theme === "dark");
+      els.themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
+    }
+    const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+    applyTheme(savedTheme);
+    els.themeToggle.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark");
+      const newTheme = isDark ? "dark" : "light";
+      localStorage.setItem(THEME_KEY, newTheme);
+      applyTheme(newTheme);
+    });
+
+    /* ============================================================
+       12. Init
+       ============================================================ */
+    setMode("hiragana");
+    shuffleDeck();
+    nextKanaCard();
+  </script>
+</body>
+</html>
