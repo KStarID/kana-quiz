@@ -1,6 +1,6 @@
 # Kana Quiz — Belajar Bahasa Jepang 🇯🇵
 
-Website quiz interaktif untuk belajar **Hiragana**, **Katakana**, **Kanji N5**, dan **Kosakata JLPT N5**. Dibuat dengan HTML, CSS, dan JavaScript vanilla — **100% offline-capable**, tanpa framework, tanpa build tools.
+Website quiz interaktif untuk belajar **Pola Kalimat N5**, **Kanji N5**, dan **Kosakata JLPT N5**. Dibuat dengan HTML, CSS, dan JavaScript vanilla — **100% offline-capable**, tanpa framework, tanpa build tools.
 
 🔗 **Live Demo**: [https://kstarid.github.io/kana-quiz/](https://kstarid.github.io/kana-quiz/)
 
@@ -8,12 +8,11 @@ Website quiz interaktif untuk belajar **Hiragana**, **Katakana**, **Kanji N5**, 
 
 ## ✨ Fitur
 
-### 📝 4 Mode Quiz
+### 📝 3 Mode Quiz
 
 | Mode | Isi | Format | Jumlah |
 |---|---|---|---:|
-| **HIRAGANA** | Karakter dasar + dakuten + handakuten + combo | Ketik romaji | 104 |
-| **KATAKANA** | Karakter dasar + dakuten + handakuten + combo | Ketik romaji | 104 |
+| **POLA KALIMAT** | Partikel, kata kerja, bentuk dasar N5 | Multiple choice A/B/C/D | 30 |
 | **KANJI** | Kanji JLPT N5 wajib | Multiple choice arti (4 opsi) | 100 |
 | **KOSAKATA** | Vocabulary JLPT N5 | Multiple choice terjemahan (4 opsi) | 180 |
 
@@ -30,11 +29,10 @@ Website quiz interaktif untuk belajar **Hiragana**, **Katakana**, **Kanji N5**, 
 
 ## 📚 Data Pembelajaran
 
-### 🔤 Hiragana & Katakana (104 × 2 = 208 karakter)
-- 46 karakter dasar (a i u e o, ka ki ku...)
-- 20 dakuten (ga gi gu, za ji zu, da...)
-- 5 handakuten (pa pi pu pe po)
-- 33 combo yōon (kya kyu kyo, sha shu sho...)
+### 🧩 Pola Kalimat N5 (30 soal)
+- **partikel**: は, が, を, に, で, へ, と, の
+- **kata kerja**: pilih verb yang cocok dengan objek/konteks
+- **bentuk**: ます/ました/ません/ましょう, sifat い/な dasar
 
 ### 🈁 Kanji N5 (100 kanji — 7 kategori)
 - **numbers** (20): 一二三四五六七八九十百千万円年月日時分半
@@ -82,18 +80,19 @@ Atau download ZIP dari GitHub → Extract → Double-click `index.html`
 - **GitHub Pages** — hosting gratis
 
 **No dependencies, no build tools, no npm** — hanya 3 file:
-- `index.html` (32KB) — UI & logic
+- `index.html` — UI & logic
 - `vocab.js` (12KB) — 180 kosakata
 - `kanji.js` (12KB) — 100 kanji
+- `patterns.js` — 30 pola kalimat
 
 ---
 
 ## 📖 Cara Belajar (Roadmap JLPT N5)
 
-### Minggu 1-4: Kana + Kanji Dasar
-- [ ] Hafal Hiragana (104 karakter) via quiz
-- [ ] Hafal Katakana (104 karakter) via quiz
+### Minggu 1-4: Pola Kalimat + Kanji Dasar
+- [ ] Hafal pola partikel dasar: は/が/を/に/で/へ/と/の
 - [ ] Mulai Kanji 25/minggu (target: 100 kanji dalam 4 minggu)
+- [ ] Latihan kosakata 15-20 kata/hari
 
 ### Minggu 5-8: Grammar + Vocabulary
 - [ ] Textbook: Genki I (Lesson 1-6) atau Tae Kim's Guide
@@ -114,8 +113,8 @@ Atau download ZIP dari GitHub → Extract → Double-click `index.html`
 
 ## 🎨 Screenshots
 
-### Mode Hiragana (Ketik Romaji)
-![Hiragana Mode](https://via.placeholder.com/800x400?text=Hiragana+Mode)
+### Mode Pola Kalimat
+![Pola Kalimat Mode](https://via.placeholder.com/800x400?text=Pola+Kalimat+Mode)
 
 ### Mode Kanji (Multiple Choice)
 ![Kanji Mode](https://via.placeholder.com/800x400?text=Kanji+Mode)

@@ -197,8 +197,9 @@
 
     /* ---------- Vocab display ---------- */
     .vocab-word {
-      font-size: 3rem;
-      line-height: 1.2;
+      font-size: clamp(1.8rem, 7vw, 3rem);
+      line-height: 1.35;
+      word-break: keep-all;
       font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
       font-weight: 500;
       text-align: center;
@@ -367,8 +368,7 @@
     <div class="header-inner">
       <div class="brand">Kana Quiz <small>Belajar Bahasa Jepang</small></div>
       <div class="tabs" role="tablist">
-        <button class="tab active" data-tab="hiragana" role="tab">HIRAGANA</button>
-        <button class="tab" data-tab="katakana" role="tab">KATAKANA</button>
+        <button class="tab active" data-tab="patterns" role="tab">POLA KALIMAT</button>
         <button class="tab" data-tab="kanji" role="tab">KANJI</button>
         <button class="tab" data-tab="vocab" role="tab">KOSAKATA</button>
       </div>
@@ -429,6 +429,7 @@
 
   <script src="vocab.js"></script>
   <script src="kanji.js"></script>
+  <script src="patterns.js"></script>
   <script>
     /* ============================================================
        1. DATA — Hiragana & Katakana (lengkap: dasar + dakuten +
@@ -538,32 +539,31 @@
        ============================================================ */
     function setMode(mode) {
       state.mode = mode;
-      const isKana = mode === "hiragana" || mode === "katakana";
+      const isKana = false;
       const isVocab = mode === "vocab";
       const isKanji = mode === "kanji";
+      const isPatterns = mode === "patterns";
+      const isChoice = isVocab || isKanji || isPatterns;
 
-      els.kana.style.display = isKana ? "flex" : "none";
-      els.vocabWord.style.display = (isVocab || isKanji) ? "flex" : "none";
-      els.vocabCat.style.display = (isVocab || isKanji) ? "inline-block" : "none";
-      els.inputWrap.style.display = isKana ? "block" : "none";
-      els.options.style.display = (isVocab || isKanji) ? "grid" : "none";
-      els.catBar.style.display = (isVocab || isKanji) ? "flex" : "none";
-      els.footer.style.display = isKana ? "block" : "none";
+      els.kana.style.display = "none";
+      els.vocabWord.style.display = isChoice ? "flex" : "none";
+      els.vocabCat.style.display = isChoice ? "inline-block" : "none";
+      els.inputWrap.style.display = "none";
+      els.options.style.display = isChoice ? "grid" : "none";
+      els.catBar.style.display = isChoice ? "flex" : "none";
+      els.footer.style.display = "none";
 
-      if (isKana) {
-        els.quizTitle.textContent = mode === "hiragana" ? "Hiragana" : "Katakana";
-        els.quizSubtitle.textContent = "Ketik romaji dari karakter di bawah ini";
-      } else if (isKanji) {
+      if (isKanji) {
         els.quizTitle.textContent = "Kanji N5";
-        els.quizSubtitle.textContent = "Pilih arti atau cara baca kanji yang benar";
-        renderCatBar();
+        els.quizSubtitle.textContent = "Pilih arti kanji yang benar";
+      } else if (isPatterns) {
+        els.quizTitle.textContent = "Pola Kalimat";
+        els.quizSubtitle.textContent = "Pilih jawaban A/B/C/D yang melengkapi kalimat";
       } else {
         els.quizTitle.textContent = "Kosakata";
         els.quizSubtitle.textContent = "Pilih terjemahan bahasa Indonesia yang benar";
-        // (Re)build the category bar so its buttons are always clickable
-        // even after the bar was hidden and re-shown.
-        renderCatBar();
       }
+      renderCatBar();
     }
 
     /* ============================================================
@@ -578,7 +578,11 @@
         ? (state.category === "all"
             ? KANJI_FLAT
             : KANJI_FLAT.filter((k) => k.category === state.category))
-        : KANA[state.mode];
+        : state.mode === "patterns"
+        ? (state.category === "all"
+            ? PATTERN_FLAT
+            : PATTERN_FLAT.filter((p) => p.category === state.category))
+        : [];
       state.deck = [...pool];
       for (let i = state.deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -645,6 +649,7 @@
        7. VOCAB MODE — multiple choice
        ============================================================ */
     function pickOptions(correct, allPool, correctAnswer) {
+      if (state.mode === "patterns") return [...correct.opts];
       // For kanji: correctAnswer is meanings[0], for vocab: correctAnswer is id
       // Distractor: same category first, then random fallback
       const sameCat = allPool.filter((item) => {
@@ -696,17 +701,21 @@
       state.current = state.deck[state.cursor++];
       state.answered = false;
       
-      // Display: for kanji show kanji character, for vocab show jp word
-      const displayText = state.mode === "kanji" ? state.current.kanji : state.current.jp;
+      const displayText = state.mode === "kanji"
+        ? state.current.kanji
+        : state.mode === "patterns"
+        ? state.current.q
+        : state.current.jp;
       els.vocabWord.textContent = displayText;
       els.vocabCat.textContent = state.current.category.toUpperCase();
       
-      // For kanji, we quiz on meanings (not readings for now)
-      const correctAnswer = state.mode === "kanji" 
-        ? state.current.meanings[0]  // primary meaning
+      const correctAnswer = state.mode === "kanji"
+        ? state.current.meanings[0]
+        : state.mode === "patterns"
+        ? state.current.a
         : state.current.id;
       
-      const allPool = state.mode === "kanji" ? KANJI_FLAT : VOCAB_FLAT;
+      const allPool = state.mode === "kanji" ? KANJI_FLAT : state.mode === "patterns" ? PATTERN_FLAT : VOCAB_FLAT;
       const opts = pickOptions(state.current, allPool, correctAnswer);
       renderOptions(opts);
       els.feedback.textContent = "\u00A0";
@@ -739,7 +748,7 @@
       if (state.answered) return;
       state.answered = true;
       const pickedAnswer = btn.dataset.answer;
-      const correctAnswer = state.mode === "kanji" ? state.current.meanings[0] : state.current.id;
+      const correctAnswer = state.mode === "kanji" ? state.current.meanings[0] : state.mode === "patterns" ? state.current.a : state.current.id;
       const isCorrect = pickedAnswer === correctAnswer;
 
       // disable all
@@ -775,7 +784,7 @@
       state.answered = true;
       state.stats.wrong++;
       state.stats.streak = 0;
-      const correctAnswer = state.mode === "kanji" ? state.current.meanings[0] : state.current.id;
+      const correctAnswer = state.mode === "kanji" ? state.current.meanings[0] : state.mode === "patterns" ? state.current.a : state.current.id;
       els.options.querySelectorAll(".option").forEach((b) => {
         b.disabled = true;
         if (b.dataset.answer === correctAnswer) b.classList.add("correct");
@@ -810,11 +819,10 @@
       // Skip via arrow
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        if (state.mode === "vocab") skipVocab();
-        else if (state.mode === "hiragana" || state.mode === "katakana") nextKanaCard();
+        if (state.mode === "vocab" || state.mode === "kanji" || state.mode === "patterns") skipVocab();
       }
-      // A/B/C/D shortcuts in vocab mode
-      if (state.mode === "vocab" && !state.answered) {
+      // A/B/C/D shortcuts in multiple-choice modes
+      if ((state.mode === "vocab" || state.mode === "kanji" || state.mode === "patterns") && !state.answered) {
         const map = { a: 0, b: 1, c: 2, d: 3 };
         const idx = map[e.key.toLowerCase()];
         if (idx !== undefined) {
@@ -825,22 +833,12 @@
     });
 
     els.skip.addEventListener("click", () => {
-      if (state.mode === "vocab") skipVocab();
-      else {
-        state.stats.wrong++;
-        state.stats.streak = 0;
-        updateStats();
-        els.feedback.innerHTML = `Jawaban: <span class="answer">${escapeHtml(state.current[1])}</span>`;
-        els.feedback.className = "feedback show-wrong";
-        els.input.classList.add("wrong");
-        setTimeout(nextKanaCard, 800);
-      }
+      skipVocab();
     });
 
     els.shuffle.addEventListener("click", () => {
       shuffleDeck();
-      if (state.mode === "vocab") nextVocabCard();
-      else nextKanaCard();
+      nextVocabCard();
     });
 
     els.tabs.forEach((tab) => {
@@ -852,11 +850,7 @@
         state.stats = { streak: 0, best: 0, correct: 0, wrong: 0, total: 0 };
         updateStats();
         shuffleDeck();
-        if (state.mode === "vocab" || state.mode === "kanji") {
-          nextVocabCard();
-        } else {
-          nextKanaCard();
-        }
+        nextVocabCard();
       });
     });
 
@@ -864,7 +858,7 @@
        10. Category bar (vocab mode)
        ============================================================ */
     function renderCatBar() {
-      const categories = state.mode === "kanji" ? KANJI_CATEGORIES : VOCAB_CATEGORIES;
+      const categories = state.mode === "kanji" ? KANJI_CATEGORIES : state.mode === "patterns" ? PATTERN_CATEGORIES : VOCAB_CATEGORIES;
       const cats = [
         { id: "all", label: "Semua" },
         ...categories.map((c) => ({ id: c, label: c })),
@@ -907,9 +901,9 @@
     /* ============================================================
        12. Init
        ============================================================ */
-    setMode("hiragana");
+    setMode("patterns");
     shuffleDeck();
-    nextKanaCard();
+    nextVocabCard();
   </script>
 </body>
 </html>
