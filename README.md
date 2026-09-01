@@ -12,7 +12,7 @@ Website quiz interaktif untuk belajar **Pola Kalimat N5**, **Kanji N5**, dan **K
 
 | Mode | Isi | Format | Jumlah |
 |---|---|---|---:|
-| **POLA KALIMAT** | Partikel, kata kerja, bentuk dasar N5 | Multiple choice A/B/C/D | 30 |
+| **POLA KALIMAT** | Partikel, kata kerja, bentuk dasar N5 | Multiple choice A/B/C/D | 300 |
 | **KANJI** | Kanji JLPT N5 wajib | Multiple choice arti (4 opsi) | 100 |
 | **KOSAKATA** | Vocabulary JLPT N5 | Multiple choice terjemahan (4 opsi) | 180 |
 
@@ -29,7 +29,7 @@ Website quiz interaktif untuk belajar **Pola Kalimat N5**, **Kanji N5**, dan **K
 
 ## 📚 Data Pembelajaran
 
-### 🧩 Pola Kalimat N5 (30 soal)
+### 🧩 Pola Kalimat N5 (300 soal)
 - **partikel**: は, が, を, に, で, へ, と, の
 - **kata kerja**: pilih verb yang cocok dengan objek/konteks
 - **bentuk**: ます/ました/ません/ましょう, sifat い/な dasar
@@ -83,7 +83,7 @@ Atau download ZIP dari GitHub → Extract → Double-click `index.html`
 - `index.html` — UI & logic
 - `vocab.js` (12KB) — 180 kosakata
 - `kanji.js` (12KB) — 100 kanji
-- `patterns.js` — 30 pola kalimat
+- `patterns.js` — 300 pola kalimat
 
 ---
 
