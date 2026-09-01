@@ -1,6 +1,6 @@
 # Kana Quiz — Belajar Bahasa Jepang 🇯🇵
 
-Website quiz interaktif untuk belajar **Pola Kalimat N5**, **Kanji N5**, dan **Kosakata JLPT N5**. Dibuat dengan HTML, CSS, dan JavaScript vanilla — **100% offline-capable**, tanpa framework, tanpa build tools.
+Website quiz interaktif untuk belajar **Pola Kalimat N5**, **Kosakata Kanji N5**, dan **Kosakata JLPT N5**. Dibuat dengan HTML, CSS, dan JavaScript vanilla — **100% offline-capable**, tanpa framework, tanpa build tools.
 
 🔗 **Live Demo**: [https://kstarid.github.io/kana-quiz/](https://kstarid.github.io/kana-quiz/)
 
@@ -13,7 +13,7 @@ Website quiz interaktif untuk belajar **Pola Kalimat N5**, **Kanji N5**, dan **K
 | Mode | Isi | Format | Jumlah |
 |---|---|---|---:|
 | **POLA KALIMAT** | Partikel, kata kerja, bentuk dasar N5 | Multiple choice A/B/C/D | 300 |
-| **KANJI** | Kanji JLPT N5 wajib | Multiple choice arti (4 opsi) | 100 |
+| **KOSAKATA KANJI** | Contoh kata ber-kanji dari flashcards Kanji N5 | Multiple choice arti (4 opsi) | 715 |
 | **KOSAKATA** | Vocabulary JLPT N5 | Multiple choice terjemahan (4 opsi) | 180 |
 
 ### 🎯 Fitur Tambahan
@@ -34,14 +34,10 @@ Website quiz interaktif untuk belajar **Pola Kalimat N5**, **Kanji N5**, dan **K
 - **kata kerja**: pilih verb yang cocok dengan objek/konteks
 - **bentuk**: ます/ました/ません/ましょう, sifat い/な dasar
 
-### 🈁 Kanji N5 (100 kanji — 7 kategori)
-- **numbers** (20): 一二三四五六七八九十百千万円年月日時分半
-- **days** (7): 火水木金土天気
-- **people** (12): 人男女子父母友先生学校名
-- **places** (15): 国山川田町村上下中外左右前後間
-- **verbs** (15): 見聞行来食飲読書話立休出入買売
-- **adjectives** (15): 大小高安長短多少新古白黒赤青色
-- **misc** (16): 本車電語文手足目耳口力門店駅道花
+### 🈁 Kosakata Kanji N5 (715 kata)
+- Diekstrak dari `Kanji_N5_Flashcards.pdf`
+- Format soal: tampil kata kanji + furigana, pilih arti Indonesia
+- Contoh: `一つ【ひとつ】 → satu buah`, `新聞【しんぶん】 → koran`
 
 ### 📖 Kosakata N5 (180 kata — 11 kategori)
 - angka (20), waktu (20), keluarga (15)
@@ -82,7 +78,7 @@ Atau download ZIP dari GitHub → Extract → Double-click `index.html`
 **No dependencies, no build tools, no npm** — hanya 3 file:
 - `index.html` — UI & logic
 - `vocab.js` (12KB) — 180 kosakata
-- `kanji.js` (12KB) — 100 kanji
+- `kanji.js` — 715 kosakata kanji dari flashcards
 - `patterns.js` — 300 pola kalimat
 
 ---

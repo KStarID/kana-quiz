@@ -369,7 +369,7 @@
       <div class="brand">Kana Quiz <small>Belajar Bahasa Jepang</small></div>
       <div class="tabs" role="tablist">
         <button class="tab active" data-tab="patterns" role="tab">POLA KALIMAT</button>
-        <button class="tab" data-tab="kanji" role="tab">KANJI</button>
+        <button class="tab" data-tab="kanji" role="tab">KOSAKATA KANJI</button>
         <button class="tab" data-tab="vocab" role="tab">KOSAKATA</button>
       </div>
       <button class="theme-toggle" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
@@ -554,8 +554,8 @@
       els.footer.style.display = "none";
 
       if (isKanji) {
-        els.quizTitle.textContent = "Kanji N5";
-        els.quizSubtitle.textContent = "Pilih arti kanji yang benar";
+        els.quizTitle.textContent = "Kosakata Kanji";
+        els.quizSubtitle.textContent = "Pilih arti Indonesia dari kosakata ber-kanji";
       } else if (isPatterns) {
         els.quizTitle.textContent = "Pola Kalimat";
         els.quizSubtitle.textContent = "Pilih jawaban A/B/C/D yang melengkapi kalimat";
@@ -707,7 +707,9 @@
         ? state.current.q
         : state.current.jp;
       els.vocabWord.textContent = displayText;
-      els.vocabCat.textContent = state.current.category.toUpperCase();
+      els.vocabCat.textContent = state.mode === "kanji"
+        ? `【${state.current.reading}】`
+        : state.current.category.toUpperCase();
       
       const correctAnswer = state.mode === "kanji"
         ? state.current.meanings[0]
