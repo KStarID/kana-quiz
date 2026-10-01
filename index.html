@@ -135,6 +135,9 @@
       border-color: var(--accent);
       color: white;
     }
+    .cat-pill.mastered {
+      border-color: #22c55e;
+    }
 
     /* ---------- Quiz area ---------- */
     main {
@@ -516,7 +519,63 @@
       current: null,         // for kana: [char, romaji]; for vocab: {jp,id,category}
       answered: false,       // vocab: prevent double-click
       stats: { streak: 0, best: 0, correct: 0, wrong: 0, total: 0 },
+      progress: {},          // { mode_category: { correct: n, total: m } }
     };
+
+    /* ============================================================
+       2b. Progress Tracking
+       ============================================================ */
+    const PROGRESS_KEY = "kanaquiz.progress";
+    const MASTERY_THRESHOLD = 0.8; // 80% correct = mastered
+
+    function loadProgress() {
+      try {
+        const saved = localStorage.getItem(PROGRESS_KEY);
+        state.progress = saved ? JSON.parse(saved) : {};
+      } catch (e) {
+        state.progress = {};
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(PROGRESS_KEY, JSON.stringify(state.progress));
+      } catch (e) {
+        console.error("Failed to save progress", e);
+      }
+    }
+
+    function getProgressKey() {
+      return `${state.mode}_${state.category}`;
+    }
+
+    function trackAnswer(isCorrect) {
+      const key = getProgressKey();
+      if (!state.progress[key]) {
+        state.progress[key] = { correct: 0, total: 0 };
+      }
+      if (isCorrect) {
+        state.progress[key].correct++;
+      }
+      state.progress[key].total++;
+      saveProgress();
+    }
+
+    function isMastered(mode, category) {
+      const key = `${mode}_${category}`;
+      const prog = state.progress[key];
+      if (!prog || prog.total < 10) return false;
+      return (prog.correct / prog.total) >= MASTERY_THRESHOLD;
+    }
+
+    function getMasteryPercent(mode, category) {
+      const key = `${mode}_${category}`;
+      const prog = state.progress[key];
+      if (!prog || prog.total === 0) return 0;
+      return Math.round((prog.correct / prog.total) * 100);
+    }
+
+    loadProgress();
 
     /* ============================================================
        3. DOM refs
@@ -764,6 +823,9 @@
       const correctAnswer = state.mode === "kanji" ? state.current.meanings[0] : state.mode === "patterns" ? state.current.a : state.current.id;
       const isCorrect = pickedAnswer === correctAnswer;
 
+      // Track progress
+      trackAnswer(isCorrect);
+
       // disable all
       els.options.querySelectorAll(".option").forEach((b) => (b.disabled = true));
       if (isCorrect) btn.classList.add("correct");
@@ -795,6 +857,10 @@
     function skipVocab() {
       if (!state.current) return;
       state.answered = true;
+      
+      // Track as wrong answer
+      trackAnswer(false);
+      
       state.stats.wrong++;
       state.stats.streak = 0;
       const correctAnswer = state.mode === "kanji" ? state.current.meanings[0] : state.mode === "patterns" ? state.current.a : state.current.id;
@@ -880,10 +946,13 @@
         })),
       ];
       els.catBar.innerHTML = cats
-        .map(
-          (c) =>
-            `<button class="cat-pill ${c.id === state.category ? "active" : ""}" data-cat="${c.id}">${c.label}</button>`
-        )
+        .map((c) => {
+          const mastered = isMastered(state.mode, c.id);
+          const percent = getMasteryPercent(state.mode, c.id);
+          const badge = mastered ? ' <span style="color:#22c55e">✓</span>' : (percent > 0 ? ` <span style="font-size:0.65rem;opacity:0.7">${percent}%</span>` : '');
+          const pillClass = mastered ? 'cat-pill mastered' : 'cat-pill';
+          return `<button class="${pillClass} ${c.id === state.category ? "active" : ""}" data-cat="${c.id}">${c.label}${badge}</button>`;
+        })
         .join("");
       els.catBar.querySelectorAll(".cat-pill").forEach((pill) => {
         pill.addEventListener("click", () => {

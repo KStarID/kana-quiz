@@ -14,9 +14,10 @@ Website quiz interaktif untuk belajar **Pola Kalimat N5**, **Kosakata Kanji N5**
 |---|---|---|---:|
 | **POLA KALIMAT** | Partikel, kata kerja, bentuk dasar N5 | Multiple choice A/B/C/D | 300 |
 | **KOSAKATA KANJI** | Contoh kata ber-kanji dari flashcards Kanji N5 (24 bagian, ~30 kata/bagian) | Multiple choice arti (4 opsi) | 715 |
-| **KOSAKATA** | Vocabulary JLPT N5 | Multiple choice terjemahan (4 opsi) | 180 |
+| **KOSAKATA** | Vocabulary JLPT N5 | Multiple choice terjemahan (4 opsi) | 653 |
 
 ### 🎯 Fitur Tambahan
+- **Progress Tracking** — badge ✓ hijau untuk kategori yang sudah dikuasai (≥80% benar dari min. 10 soal), persentase progress tersimpan di localStorage
 - **Dark mode** (toggle light/dark, tersimpan di localStorage)
 - **Filter kategori** untuk Kanji & Kosakata (fokus 1 kategori)
 - **Auto-shuffle deck** setiap selesai
@@ -40,11 +41,9 @@ Website quiz interaktif untuk belajar **Pola Kalimat N5**, **Kosakata Kanji N5**
 - Format soal: tampil kata kanji + furigana, pilih arti Indonesia
 - Contoh: `一つ【ひとつ】 → satu buah`, `新聞【しんぶん】 → koran`
 
-### 📖 Kosakata N5 (180 kata — 11 kategori)
-- angka (20), waktu (20), keluarga (15)
-- sifat i-adjective (15), sifat na-adjective (10)
-- kata kerja (25), makanan (15), benda (20)
-- kata tanya (15), negara & profesi (15), partikel (10)
+### 📖 Kosakata N5 (653 kata — 8 kategori)
+- angka (45), waktu (62), keluarga (16), tempat (20)
+- kata kerja (104), makanan (23), benda (351), partikel (32)
 
 ---
 
