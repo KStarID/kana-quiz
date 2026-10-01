@@ -874,7 +874,10 @@
       const categories = state.mode === "kanji" ? KANJI_CATEGORIES : state.mode === "patterns" ? PATTERN_CATEGORIES : VOCAB_CATEGORIES;
       const cats = [
         { id: "all", label: "Semua" },
-        ...categories.map((c) => ({ id: c, label: c })),
+        ...categories.map((c) => ({ 
+          id: c, 
+          label: c.startsWith("bagian") ? "Bagian " + c.replace("bagian", "") : c 
+        })),
       ];
       els.catBar.innerHTML = cats
         .map(
