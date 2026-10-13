@@ -12,14 +12,16 @@ Website quiz interaktif untuk belajar **Pola Kalimat N5**, **Kosakata Kanji N5**
 
 | Mode | Isi | Format | Jumlah |
 |---|---|---|---:|
-| **POLA KALIMAT** | Partikel, kata kerja, bentuk dasar N5 | Multiple choice A/B/C/D | 300 |
+| **POLA KALIMAT** | 96 Pola Tata Bahasa Inti N5 (Partikel, -Te, Keberadaan, Ajakan, Konjugasi, Kemampuan) + Penjelasan | Multiple choice A/B/C/D | 96 |
 | **KOSAKATA KANJI** | Contoh kata ber-kanji dari flashcards Kanji N5 (24 bagian, ~30 kata/bagian) | Multiple choice arti (4 opsi) | 715 |
-| **KOSAKATA** | Vocabulary JLPT N5 | Multiple choice terjemahan (4 opsi) | 653 |
+| **KOSAKATA** | Kosakata Terpilih JLPT N5 (100% Bahasa Indonesia, 11 kategori) | Multiple choice terjemahan (4 opsi) | 252 |
 
 ### 🎯 Fitur Tambahan
-- **Progress Tracking** — badge ✓ hijau untuk kategori yang sudah dikuasai (≥80% benar dari min. 10 soal), persentase progress tersimpan di localStorage
+- **Penjelasan Gramatikal Real-time** — pada mode Pola Kalimat, muncul catatan penjelasan tata bahasa saat menjawab (benar maupun salah)
+- **Progress Tracking Reaktif** — badge ✓ hijau untuk kategori yang sudah dikuasai (≥80% benar dari min. 10 soal) yang ter-update seketika
+- **Opsi Teracak (A/B/C/D)** — posisi pilihan ganda diacak dinamis pada setiap giliran
 - **Dark mode** (toggle light/dark, tersimpan di localStorage)
-- **Filter kategori** untuk Kanji & Kosakata (fokus 1 kategori)
+- **Filter kategori** untuk Pola Kalimat, Kanji, dan Kosakata
 - **Auto-shuffle deck** setiap selesai
 - **Real-time stats**: Streak, Benar, Salah, Total
 - **Keyboard shortcuts**: `Enter` untuk submit, `→` untuk skip, `A/B/C/D` untuk jawab cepat
@@ -30,10 +32,13 @@ Website quiz interaktif untuk belajar **Pola Kalimat N5**, **Kosakata Kanji N5**
 
 ## 📚 Data Pembelajaran
 
-### 🧩 Pola Kalimat N5 (300 soal)
-- **partikel**: は, が, を, に, で, へ, と, の
-- **kata kerja**: pilih verb yang cocok dengan objek/konteks
-- **bentuk**: ます/ました/ません/ましょう, sifat い/な dasar
+### 🧩 Pola Kalimat N5 (96 soal & 6 kategori)
+- **Partikel**: は, が, を, に, で, へ, と, の, から, まで, も, や, だけ, しか
+- **Keberadaan & Permintaan**: 〜があります, 〜がいます, 〜をください, 〜いかがですか
+- **Bentuk -Te**: 〜てください, 〜てもいいです, 〜てはいけません, 〜ています, 〜てから, 〜てしまいます, 〜ておきます, 〜てもらいます/くれます
+- **Keinginan & Ajakan**: 〜たいです, 〜たくないです, 〜ほしいです, 〜ませんか, 〜ましょう, 〜ましょうか, 〜に行きます
+- **Bentuk -Nai & Lampau**: 〜ないでください, 〜なければなりません, 〜なくてもいいです, 〜ませんでした, konjugasi sifat -i & -na
+- **Kemampuan & Alasan**: 〜ことができます, 〜たことがあります, 〜まえに, 〜あとで, 〜たり〜たり, 〜とおもいます, 〜から/ので, 〜より/のほうが
 
 ### 🈁 Kosakata Kanji N5 (715 kata)
 - Diekstrak dari `Kanji_N5_Flashcards.pdf`
@@ -41,9 +46,9 @@ Website quiz interaktif untuk belajar **Pola Kalimat N5**, **Kosakata Kanji N5**
 - Format soal: tampil kata kanji + furigana, pilih arti Indonesia
 - Contoh: `一つ【ひとつ】 → satu buah`, `新聞【しんぶん】 → koran`
 
-### 📖 Kosakata N5 (653 kata — 8 kategori)
-- angka (45), waktu (62), keluarga (16), tempat (20)
-- kata kerja (104), makanan (23), benda (351), partikel (32)
+### 📖 Kosakata N5 (252 kata — 11 kategori 100% Bahasa Indonesia)
+- angka (25), waktu (25), keluarga (18), sifat -i (26), sifat -na (15)
+- kata kerja (40), makanan (20), benda (33), tempat (24), kata tanya (12), profesi & negara (14)
 
 ---
 
@@ -77,9 +82,9 @@ Atau download ZIP dari GitHub → Extract → Double-click `index.html`
 
 **No dependencies, no build tools, no npm** — hanya 3 file:
 - `index.html` — UI & logic
-- `vocab.js` (12KB) — 180 kosakata
-- `kanji.js` — 715 kosakata kanji dari flashcards
-- `patterns.js` — 300 pola kalimat
+- `vocab.js` — 252 kosakata N5 terpilih (11 kategori)
+- `kanji.js` — 715 kosakata kanji dari flashcards (24 bagian)
+- `patterns.js` — 96 pola kalimat & tata bahasa N5 + catatan penjelasan (6 kategori)
 
 ---
 

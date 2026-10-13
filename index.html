@@ -559,6 +559,7 @@
       }
       state.progress[key].total++;
       saveProgress();
+      renderCatBar();
     }
 
     function isMastered(mode, category) {
@@ -719,7 +720,11 @@
        7. VOCAB MODE — multiple choice
        ============================================================ */
     function pickOptions(correct, allPool, correctAnswer) {
-      if (state.mode === "patterns") return [...correct.opts];
+      if (state.mode === "patterns") {
+        const opts = [...correct.opts];
+        shuffleArray(opts);
+        return opts;
+      }
       // For kanji: correctAnswer is meanings[0], for vocab: correctAnswer is id
       // Distractor: same category first, then random fallback
       const sameCat = allPool.filter((item) => {
@@ -779,7 +784,7 @@
       els.vocabWord.textContent = displayText;
       els.vocabCat.textContent = state.mode === "kanji"
         ? `【${state.current.reading}】`
-        : state.current.category.toUpperCase();
+        : formatCatLabel(state.current.category).toUpperCase();
       
       const correctAnswer = state.mode === "kanji"
         ? state.current.meanings[0]
@@ -838,20 +843,21 @@
       }
 
       state.stats.total++;
+      const noteHtml = state.current.note ? `<div style="font-size:0.8rem;font-weight:normal;margin-top:4px;opacity:0.9">${escapeHtml(state.current.note)}</div>` : "";
       if (isCorrect) {
         state.stats.correct++;
         state.stats.streak++;
         if (state.stats.streak > state.stats.best) state.stats.best = state.stats.streak;
-        els.feedback.textContent = "✓ Benar!";
+        els.feedback.innerHTML = `✓ Benar!${noteHtml}`;
         els.feedback.className = "feedback show-correct";
       } else {
         state.stats.wrong++;
         state.stats.streak = 0;
-        els.feedback.innerHTML = `✗ Jawaban: <span class="answer">${escapeHtml(correctAnswer)}</span>`;
+        els.feedback.innerHTML = `✗ Jawaban: <span class="answer">${escapeHtml(correctAnswer)}</span>${noteHtml}`;
         els.feedback.className = "feedback show-wrong";
       }
       updateStats();
-      setTimeout(nextVocabCard, isCorrect ? 700 : 1300);
+      setTimeout(nextVocabCard, isCorrect ? (state.current.note ? 1100 : 700) : (state.current.note ? 1800 : 1300));
     }
 
     function skipVocab() {
@@ -868,10 +874,11 @@
         b.disabled = true;
         if (b.dataset.answer === correctAnswer) b.classList.add("correct");
       });
-      els.feedback.innerHTML = `Jawaban: <span class="answer">${escapeHtml(correctAnswer)}</span>`;
+      const noteHtml = state.current.note ? `<div style="font-size:0.8rem;font-weight:normal;margin-top:4px;opacity:0.9">${escapeHtml(state.current.note)}</div>` : "";
+      els.feedback.innerHTML = `Jawaban: <span class="answer">${escapeHtml(correctAnswer)}</span>${noteHtml}`;
       els.feedback.className = "feedback show-wrong";
       updateStats();
-      setTimeout(nextVocabCard, 900);
+      setTimeout(nextVocabCard, state.current.note ? 1400 : 900);
     }
 
     /* ============================================================
@@ -934,15 +941,42 @@
     });
 
     /* ============================================================
-       10. Category bar (vocab mode)
+       10. Category bar (vocab & pattern mode)
        ============================================================ */
+    function formatCatLabel(c) {
+      if (c === "all") return "Semua";
+      if (c.startsWith("bagian")) return "Bagian " + c.replace("bagian", "");
+      const labelMap = {
+        // Pola Kalimat N5
+        partikel: "Partikel",
+        keberadaan: "Keberadaan & Permintaan",
+        bentukTe: "Bentuk -Te",
+        keinginanAjakan: "Keinginan & Ajakan",
+        bentukNai: "Bentuk -Nai & Lampau",
+        kondisiKemampuan: "Kemampuan & Alasan",
+        // Kosakata N5
+        angka: "Angka",
+        waktu: "Waktu",
+        keluarga: "Keluarga",
+        sifatI: "Kata Sifat -i",
+        sifatNa: "Kata Sifat -na",
+        kataKerja: "Kata Kerja",
+        makanan: "Makanan",
+        benda: "Benda",
+        tempat: "Tempat",
+        kataTanya: "Kata Tanya",
+        profesiNegara: "Profesi & Negara",
+      };
+      return labelMap[c] || c;
+    }
+
     function renderCatBar() {
       const categories = state.mode === "kanji" ? KANJI_CATEGORIES : state.mode === "patterns" ? PATTERN_CATEGORIES : VOCAB_CATEGORIES;
       const cats = [
         { id: "all", label: "Semua" },
         ...categories.map((c) => ({ 
           id: c, 
-          label: c.startsWith("bagian") ? "Bagian " + c.replace("bagian", "") : c 
+          label: formatCatLabel(c)
         })),
       ];
       els.catBar.innerHTML = cats
