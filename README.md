@@ -1,6 +1,6 @@
 # Kana Quiz — Belajar Bahasa Jepang 🇯🇵
 
-Website quiz interaktif untuk belajar **Pola Kalimat N5**, **Kosakata Kanji N5**, dan **Kosakata JLPT N5**. Dibuat dengan HTML, CSS, dan JavaScript vanilla — **100% offline-capable**, tanpa framework, tanpa build tools.
+Website quiz interaktif untuk belajar **Kosakata Kanji N5** dan **Kosakata JLPT N5**. Dibuat dengan HTML, CSS, dan JavaScript vanilla — **100% offline-capable**, tanpa framework, tanpa build tools.
 
 🔗 **Live Demo**: [https://kstarid.github.io/kana-quiz/](https://kstarid.github.io/kana-quiz/)
 
@@ -8,20 +8,17 @@ Website quiz interaktif untuk belajar **Pola Kalimat N5**, **Kosakata Kanji N5**
 
 ## ✨ Fitur
 
-### 📝 3 Mode Quiz
+### 📝 2 Mode Quiz
 
 | Mode | Isi | Format | Jumlah |
 |---|---|---|---:|
-| **POLA KALIMAT** | 96 Pola Tata Bahasa Inti N5 (Partikel, -Te, Keberadaan, Ajakan, Konjugasi, Kemampuan) + Penjelasan | Multiple choice A/B/C/D | 96 |
 | **KOSAKATA KANJI** | Contoh kata ber-kanji dari flashcards Kanji N5 (24 bagian, ~30 kata/bagian) | Multiple choice arti (4 opsi) | 715 |
 | **KOSAKATA** | Kosakata Terpilih JLPT N5 (100% Bahasa Indonesia, 11 kategori) | Multiple choice terjemahan (4 opsi) | 252 |
 
 ### 🎯 Fitur Tambahan
-- **Penjelasan Gramatikal Real-time** — pada mode Pola Kalimat, muncul catatan penjelasan tata bahasa saat menjawab (benar maupun salah)
 - **Progress Tracking Reaktif** — badge ✓ hijau untuk kategori yang sudah dikuasai (≥80% benar dari min. 10 soal) yang ter-update seketika
-- **Opsi Teracak (A/B/C/D)** — posisi pilihan ganda diacak dinamis pada setiap giliran
 - **Dark mode** (toggle light/dark, tersimpan di localStorage)
-- **Filter kategori** untuk Pola Kalimat, Kanji, dan Kosakata
+- **Filter kategori** untuk Kanji dan Kosakata
 - **Auto-shuffle deck** setiap selesai
 - **Real-time stats**: Streak, Benar, Salah, Total
 - **Keyboard shortcuts**: `Enter` untuk submit, `→` untuk skip, `A/B/C/D` untuk jawab cepat
@@ -31,14 +28,6 @@ Website quiz interaktif untuk belajar **Pola Kalimat N5**, **Kosakata Kanji N5**
 ---
 
 ## 📚 Data Pembelajaran
-
-### 🧩 Pola Kalimat N5 (96 soal & 6 kategori)
-- **Partikel**: は, が, を, に, で, へ, と, の, から, まで, も, や, だけ, しか
-- **Keberadaan & Permintaan**: 〜があります, 〜がいます, 〜をください, 〜いかがですか
-- **Bentuk -Te**: 〜てください, 〜てもいいです, 〜てはいけません, 〜ています, 〜てから, 〜てしまいます, 〜ておきます, 〜てもらいます/くれます
-- **Keinginan & Ajakan**: 〜たいです, 〜たくないです, 〜ほしいです, 〜ませんか, 〜ましょう, 〜ましょうか, 〜に行きます
-- **Bentuk -Nai & Lampau**: 〜ないでください, 〜なければなりません, 〜なくてもいいです, 〜ませんでした, konjugasi sifat -i & -na
-- **Kemampuan & Alasan**: 〜ことができます, 〜たことがあります, 〜まえに, 〜あとで, 〜たり〜たり, 〜とおもいます, 〜から/ので, 〜より/のほうが
 
 ### 🈁 Kosakata Kanji N5 (715 kata)
 - Diekstrak dari `Kanji_N5_Flashcards.pdf`
@@ -84,7 +73,6 @@ Atau download ZIP dari GitHub → Extract → Double-click `index.html`
 - `index.html` — UI & logic
 - `vocab.js` — 252 kosakata N5 terpilih (11 kategori)
 - `kanji.js` — 715 kosakata kanji dari flashcards (24 bagian)
-- `patterns.js` — 96 pola kalimat & tata bahasa N5 + catatan penjelasan (6 kategori)
 
 ---
 

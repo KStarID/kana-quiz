@@ -382,8 +382,7 @@
     <div class="header-inner">
       <div class="brand">Kana Quiz <small>Belajar Bahasa Jepang</small></div>
       <div class="tabs" role="tablist">
-        <button class="tab active" data-tab="patterns" role="tab">POLA KALIMAT</button>
-        <button class="tab" data-tab="kanji" role="tab">KOSAKATA KANJI</button>
+        <button class="tab active" data-tab="kanji" role="tab">KOSAKATA KANJI</button>
         <button class="tab" data-tab="vocab" role="tab">KOSAKATA</button>
       </div>
       <button class="theme-toggle" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
@@ -443,7 +442,6 @@
 
   <script src="vocab.js"></script>
   <script src="kanji.js"></script>
-  <script src="patterns.js"></script>
   <script>
     /* ============================================================
        1. DATA — Hiragana & Katakana (lengkap: dasar + dakuten +
@@ -512,11 +510,11 @@
        2. STATE
        ============================================================ */
     const state = {
-      mode: "hiragana",      // "hiragana" | "katakana" | "kanji" | "vocab"
+      mode: "kanji",         // "kanji" | "vocab"
       category: "all",       // only for vocab/kanji mode
       deck: [],
       cursor: 0,
-      current: null,         // for kana: [char, romaji]; for vocab: {jp,id,category}
+      current: null,         // for vocab: {jp,id,category}; for kanji: {kanji,reading,meanings,category}
       answered: false,       // vocab: prevent double-click
       stats: { streak: 0, best: 0, correct: 0, wrong: 0, total: 0 },
       progress: {},          // { mode_category: { correct: n, total: m } }
@@ -610,11 +608,9 @@
        ============================================================ */
     function setMode(mode) {
       state.mode = mode;
-      const isKana = false;
       const isVocab = mode === "vocab";
       const isKanji = mode === "kanji";
-      const isPatterns = mode === "patterns";
-      const isChoice = isVocab || isKanji || isPatterns;
+      const isChoice = isVocab || isKanji;
 
       els.kana.style.display = "none";
       els.vocabWord.style.display = isChoice ? "flex" : "none";
@@ -627,9 +623,6 @@
       if (isKanji) {
         els.quizTitle.textContent = "Kosakata Kanji";
         els.quizSubtitle.textContent = "Pilih arti Indonesia dari kosakata ber-kanji";
-      } else if (isPatterns) {
-        els.quizTitle.textContent = "Pola Kalimat";
-        els.quizSubtitle.textContent = "Pilih jawaban A/B/C/D yang melengkapi kalimat";
       } else {
         els.quizTitle.textContent = "Kosakata";
         els.quizSubtitle.textContent = "Pilih terjemahan bahasa Indonesia yang benar";
@@ -649,10 +642,6 @@
         ? (state.category === "all"
             ? KANJI_FLAT
             : KANJI_FLAT.filter((k) => k.category === state.category))
-        : state.mode === "patterns"
-        ? (state.category === "all"
-            ? PATTERN_FLAT
-            : PATTERN_FLAT.filter((p) => p.category === state.category))
         : [];
       state.deck = [...pool];
       for (let i = state.deck.length - 1; i > 0; i--) {
@@ -720,11 +709,6 @@
        7. VOCAB MODE — multiple choice
        ============================================================ */
     function pickOptions(correct, allPool, correctAnswer) {
-      if (state.mode === "patterns") {
-        const opts = [...correct.opts];
-        shuffleArray(opts);
-        return opts;
-      }
       // For kanji: correctAnswer is meanings[0], for vocab: correctAnswer is id
       // Distractor: same category first, then random fallback
       const sameCat = allPool.filter((item) => {
@@ -778,8 +762,6 @@
       
       const displayText = state.mode === "kanji"
         ? state.current.kanji
-        : state.mode === "patterns"
-        ? state.current.q
         : state.current.jp;
       els.vocabWord.textContent = displayText;
       els.vocabCat.textContent = state.mode === "kanji"
@@ -788,11 +770,9 @@
       
       const correctAnswer = state.mode === "kanji"
         ? state.current.meanings[0]
-        : state.mode === "patterns"
-        ? state.current.a
         : state.current.id;
       
-      const allPool = state.mode === "kanji" ? KANJI_FLAT : state.mode === "patterns" ? PATTERN_FLAT : VOCAB_FLAT;
+      const allPool = state.mode === "kanji" ? KANJI_FLAT : VOCAB_FLAT;
       const opts = pickOptions(state.current, allPool, correctAnswer);
       renderOptions(opts);
       els.feedback.textContent = "\u00A0";
@@ -825,7 +805,7 @@
       if (state.answered) return;
       state.answered = true;
       const pickedAnswer = btn.dataset.answer;
-      const correctAnswer = state.mode === "kanji" ? state.current.meanings[0] : state.mode === "patterns" ? state.current.a : state.current.id;
+      const correctAnswer = state.mode === "kanji" ? state.current.meanings[0] : state.current.id;
       const isCorrect = pickedAnswer === correctAnswer;
 
       // Track progress
@@ -843,21 +823,20 @@
       }
 
       state.stats.total++;
-      const noteHtml = state.current.note ? `<div style="font-size:0.8rem;font-weight:normal;margin-top:4px;opacity:0.9">${escapeHtml(state.current.note)}</div>` : "";
       if (isCorrect) {
         state.stats.correct++;
         state.stats.streak++;
         if (state.stats.streak > state.stats.best) state.stats.best = state.stats.streak;
-        els.feedback.innerHTML = `✓ Benar!${noteHtml}`;
+        els.feedback.innerHTML = `✓ Benar!`;
         els.feedback.className = "feedback show-correct";
       } else {
         state.stats.wrong++;
         state.stats.streak = 0;
-        els.feedback.innerHTML = `✗ Jawaban: <span class="answer">${escapeHtml(correctAnswer)}</span>${noteHtml}`;
+        els.feedback.innerHTML = `✗ Jawaban: <span class="answer">${escapeHtml(correctAnswer)}</span>`;
         els.feedback.className = "feedback show-wrong";
       }
       updateStats();
-      setTimeout(nextVocabCard, isCorrect ? (state.current.note ? 1100 : 700) : (state.current.note ? 1800 : 1300));
+      setTimeout(nextVocabCard, isCorrect ? 700 : 1300);
     }
 
     function skipVocab() {
@@ -869,16 +848,15 @@
       
       state.stats.wrong++;
       state.stats.streak = 0;
-      const correctAnswer = state.mode === "kanji" ? state.current.meanings[0] : state.mode === "patterns" ? state.current.a : state.current.id;
+      const correctAnswer = state.mode === "kanji" ? state.current.meanings[0] : state.current.id;
       els.options.querySelectorAll(".option").forEach((b) => {
         b.disabled = true;
         if (b.dataset.answer === correctAnswer) b.classList.add("correct");
       });
-      const noteHtml = state.current.note ? `<div style="font-size:0.8rem;font-weight:normal;margin-top:4px;opacity:0.9">${escapeHtml(state.current.note)}</div>` : "";
-      els.feedback.innerHTML = `Jawaban: <span class="answer">${escapeHtml(correctAnswer)}</span>${noteHtml}`;
+      els.feedback.innerHTML = `Jawaban: <span class="answer">${escapeHtml(correctAnswer)}</span>`;
       els.feedback.className = "feedback show-wrong";
       updateStats();
-      setTimeout(nextVocabCard, state.current.note ? 1400 : 900);
+      setTimeout(nextVocabCard, 900);
     }
 
     /* ============================================================
@@ -941,19 +919,12 @@
     });
 
     /* ============================================================
-       10. Category bar (vocab & pattern mode)
+       10. Category bar (vocab & kanji mode)
        ============================================================ */
     function formatCatLabel(c) {
       if (c === "all") return "Semua";
       if (c.startsWith("bagian")) return "Bagian " + c.replace("bagian", "");
       const labelMap = {
-        // Pola Kalimat N5
-        partikel: "Partikel",
-        keberadaan: "Keberadaan & Permintaan",
-        bentukTe: "Bentuk -Te",
-        keinginanAjakan: "Keinginan & Ajakan",
-        bentukNai: "Bentuk -Nai & Lampau",
-        kondisiKemampuan: "Kemampuan & Alasan",
         // Kosakata N5
         angka: "Angka",
         waktu: "Waktu",
@@ -971,7 +942,7 @@
     }
 
     function renderCatBar() {
-      const categories = state.mode === "kanji" ? KANJI_CATEGORIES : state.mode === "patterns" ? PATTERN_CATEGORIES : VOCAB_CATEGORIES;
+      const categories = state.mode === "kanji" ? KANJI_CATEGORIES : VOCAB_CATEGORIES;
       const cats = [
         { id: "all", label: "Semua" },
         ...categories.map((c) => ({ 
