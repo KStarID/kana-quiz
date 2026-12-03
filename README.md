@@ -13,7 +13,7 @@ Website quiz interaktif untuk belajar **Kosakata Kanji N5** dan **Kosakata JLPT 
 | Mode | Isi | Format | Jumlah |
 |---|---|---|---:|
 | **KOSAKATA KANJI** | Contoh kata ber-kanji dari flashcards Kanji N5 (24 bagian, ~30 kata/bagian) | Multiple choice arti (4 opsi) | 715 |
-| **KOSAKATA** | Kosakata Terpilih JLPT N5 (100% Bahasa Indonesia, 11 kategori) | Multiple choice terjemahan (4 opsi) | 252 |
+| **KOSAKATA** | Kosakata Keseharian (20 bagian × 30 kata sehari-hari) | Multiple choice terjemahan (4 opsi) | 600 |
 
 ### 🎯 Fitur Tambahan
 - **Progress Tracking Reaktif** — badge ✓ hijau untuk kategori yang sudah dikuasai (≥80% benar dari min. 10 soal) yang ter-update seketika
@@ -35,9 +35,28 @@ Website quiz interaktif untuk belajar **Kosakata Kanji N5** dan **Kosakata JLPT 
 - Format soal: tampil kata kanji + furigana, pilih arti Indonesia
 - Contoh: `一つ【ひとつ】 → satu buah`, `新聞【しんぶん】 → koran`
 
-### 📖 Kosakata N5 (252 kata — 11 kategori 100% Bahasa Indonesia)
-- angka (25), waktu (25), keluarga (18), sifat -i (26), sifat -na (15)
-- kata kerja (40), makanan (20), benda (33), tempat (24), kata tanya (12), profesi & negara (14)
+### 📖 Kosakata Keseharian (600 kata — 20 bagian)
+- **20 bagian** × 30 kosakata yang sering digunakan sehari-hari
+- Bagian 1: Kata kerja sehari-hari dasar (おきる, ねる, たべる, のむ, いく, くる...)
+- Bagian 2: Aktivitas harian (あらう, そうじする, りょうりする, きる, あびる...)
+- Bagian 3: Kata sifat kondisi & perasaan (うれしい, かなしい, たのしい, おいしい...)
+- Bagian 4: Waktu & frekuensi (いま, きょう, きのう, あした, まいにち, いつも...)
+- Bagian 5: Tempat & lokasi (うち, がっこう, みせ, レストラン, えき...)
+- Bagian 6: Benda di rumah (つくえ, いす, ベッド, でんき, テレビ...)
+- Bagian 7: Benda pribadi (かばん, さいふ, けいたい, めがね, ふく...)
+- Bagian 8: Makanan & minuman (ごはん, パン, にく, さかな, みず, おちゃ...)
+- Bagian 9: Alat tulis & kantor (ペン, えんぴつ, ノート, ほん, パソコン...)
+- Bagian 10: Transportasi (くるま, バス, でんしゃ, ひこうき, きっぷ...)
+- Bagian 11: Orang & hubungan (かぞく, ともだち, せんせい, せんぱい...)
+- Bagian 12: Pekerjaan & profesi (しごと, いしゃ, エンジニア, せんせい...)
+- Bagian 13: Angka & hitungan (いち, に, さん, なんにん, いくら, たくさん...)
+- Bagian 14: Cuaca & alam (てんき, あめ, ゆき, たいよう, つき...)
+- Bagian 15: Kesehatan & tubuh (からだ, あたま, め, けんこう, びょうき...)
+- Bagian 16: Hobi & hiburan (しゅみ, スポーツ, おんがく, えいが, ゲーム...)
+- Bagian 17: Teknologi & internet (インターネット, メール, アプリ, SNS...)
+- Bagian 18: Uang & belanja (おかね, クレジットカード, かかく, セール...)
+- Bagian 19: Ekspresi & emosi (きもち, しあわせ, おこる, つかれる...)
+- Bagian 20: Kata sambung & partikel (は, が, を, に, で, と, から, まで...)
 
 ---
 
@@ -71,7 +90,7 @@ Atau download ZIP dari GitHub → Extract → Double-click `index.html`
 
 **No dependencies, no build tools, no npm** — hanya 3 file:
 - `index.html` — UI & logic
-- `vocab.js` — 252 kosakata N5 terpilih (11 kategori)
+- `vocab.js` — 600 kosakata keseharian (20 bagian)
 - `kanji.js` — 715 kosakata kanji dari flashcards (24 bagian)
 
 ---

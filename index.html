@@ -924,21 +924,7 @@
     function formatCatLabel(c) {
       if (c === "all") return "Semua";
       if (c.startsWith("bagian")) return "Bagian " + c.replace("bagian", "");
-      const labelMap = {
-        // Kosakata N5
-        angka: "Angka",
-        waktu: "Waktu",
-        keluarga: "Keluarga",
-        sifatI: "Kata Sifat -i",
-        sifatNa: "Kata Sifat -na",
-        kataKerja: "Kata Kerja",
-        makanan: "Makanan",
-        benda: "Benda",
-        tempat: "Tempat",
-        kataTanya: "Kata Tanya",
-        profesiNegara: "Profesi & Negara",
-      };
-      return labelMap[c] || c;
+      return c;
     }
 
     function renderCatBar() {
